@@ -1,454 +1,602 @@
-/* Portfolio — Chintan Hirpara
- * Vanilla JS, no dependencies. All dynamic content is built with
- * createElement/textContent (never innerHTML) so data can't inject markup. */
+/* =========================================================
+ * Chintan Hirpara — Portfolio · Ed. 2026
+ * Vanilla JS, zero dependencies. All dynamic content is built with
+ * createElement / textContent (never innerHTML) — data cannot inject markup.
+ * ========================================================= */
 (function () {
   'use strict';
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var SVGNS = 'http://www.w3.org/2000/svg';
 
-  function el(tag, attrs, children) {
+  function el(tag, attrs, kids) {
     var n = document.createElement(tag);
-    if (attrs) Object.keys(attrs).forEach(function (k) {
+    if (attrs) for (var k in attrs) {
+      if (!Object.prototype.hasOwnProperty.call(attrs, k) || attrs[k] == null) continue;
       if (k === 'text') n.textContent = attrs[k];
       else if (k === 'class') n.className = attrs[k];
       else n.setAttribute(k, attrs[k]);
-    });
-    (children || []).forEach(function (c) { if (c) n.appendChild(c); });
+    }
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-
+  function svg(tag, attrs) { var n = document.createElementNS(SVGNS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
   function safeUrl(u) {
     try { var p = new URL(u, location.href); return (p.protocol === 'https:' || p.protocol === 'mailto:') ? p.href : null; }
     catch (e) { return null; }
   }
+  function store(type, key, val) {
+    try { var s = window[type]; if (val === undefined) return s.getItem(key); s.setItem(key, val); } catch (e) { return null; }
+  }
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
-  /* ---------- Data ---------- */
+  /* =========================================================
+   * DATA
+   * ========================================================= */
   var GH = 'https://github.com/ChintanHirpara2707/';
 
-  var skills = [
-    ['JavaScript', 'fe'], ['TypeScript', 'fe'], ['React.js', 'fe'], ['Next.js', 'fe'], ['Angular', 'fe'],
-    ['Astro', 'fe'], ['Redux Toolkit', 'fe'], ['Tailwind CSS', 'fe'], ['shadcn/ui', 'fe'], ['Framer Motion', 'fe'],
-    ['GSAP', 'fe'], ['WebGL / GLSL', 'fe'], ['React Native', 'fe'], ['HTML5 & CSS3', 'fe'],
-    ['Node.js', 'be'], ['Express.js', 'be'], ['NestJS', 'be'], ['REST APIs', 'be'], ['MVC Architecture', 'be'],
-    ['Python', 'be'], ['Kotlin', 'be'], ['Java', 'be'],
-    ['PostgreSQL', 'db'], ['MongoDB', 'db'], ['MySQL', 'db'], ['Supabase', 'db'], ['Firebase', 'db'], ['Vector Search', 'db'],
-    ['Claude API', 'ai'], ['OpenAI API', 'ai'], ['Gemini API', 'ai'], ['RAG', 'ai'], ['Embeddings', 'ai'], ['Claude Code', 'ai'],
-    ['OWASP Top 10', 'sec'], ['JWT / OAuth', 'sec'], ['RBAC', 'sec'], ['Row-Level Security', 'sec'], ['Burp Suite', 'sec'],
-    ['Metasploit', 'sec'], ['Kali Linux', 'sec'], ['Secure SDLC', 'sec'],
-    ['Git & GitHub', 'tools'], ['Vercel', 'tools'], ['AWS (S3, Lightsail)', 'tools'], ['Cloudflare R2', 'tools'],
-    ['Postman', 'tools'], ['Linux CLI', 'tools'], ['Jira', 'tools'], ['PostHog', 'tools'], ['Razorpay', 'tools'], ['cPanel & DNS', 'tools']
+  var capabilities = [
+    { t: 'Frontend engineering', d: 'Interfaces that feel instant and read like editorial design — server-rendered where it matters, animated where it helps, accessible everywhere.', s: ['React', 'Next.js App Router', 'Angular', 'Astro', 'TypeScript', 'Tailwind', 'Framer Motion', 'GSAP', 'WebGL / GLSL', 'React Native'] },
+    { t: 'Backend & API design', d: 'Typed, versionable REST APIs with clean MVC boundaries, validation at the edge of every handler and predictable error contracts.', s: ['Node.js', 'Express', 'NestJS', 'REST', 'MVC', 'PostgreSQL', 'MongoDB', 'MySQL', 'Supabase'] },
+    { t: 'Security engineering', d: 'Security as a design input: authentication, authorisation, Row-Level Security and OWASP Top 10 mitigations designed in, then verified with real tooling.', s: ['OWASP Top 10', 'JWT / OAuth', 'RBAC', 'Row-Level Security', 'Input validation', 'Burp Suite', 'Metasploit', 'Secure SDLC'] },
+    { t: 'Applied AI systems', d: 'LLM features that hold up in production — retrieval-augmented generation, embeddings and vector search grounded in your own data.', s: ['Claude API', 'OpenAI', 'Gemini', 'RAG', 'Embeddings', 'Vector search', 'Local/offline models'] },
+    { t: 'Cloud, delivery & ops', d: 'From domain and DNS to deploy pipeline and analytics — I own the path to production, not just the code.', s: ['AWS Lightsail & S3', 'Cloudflare R2', 'Vercel', 'cPanel', 'DNS', 'PostHog', 'Git', 'Linux'] }
   ];
-  var catColor = { fe: '#38bdf8', be: '#22c55e', db: '#f59e0b', ai: '#a78bfa', sec: '#f43f5e', tools: '#5eead4' };
 
   var projects = [
     {
-      title: 'Renol Foods', short: 'RF', cover: 'c1', cat: ['client'], meta: 'Client project · Live',
-      desc: 'Responsive website for a food-powder manufacturer with an immersive WebGL product showcase.',
-      points: ['37-product catalogue across 6 categories with filterable listing', 'Scroll & drag-driven GSAP showcase with a GLSL shader 3D fruit carousel + particles', 'Licence badges and WhatsApp-based enquiry flow'],
-      tags: ['Astro', 'TypeScript', 'Tailwind', 'GSAP', 'WebGL', 'Vercel'],
+      id: 'aetrova', title: 'Aetrova', disc: 'AI platform · Backend', year: '2026', v: 'v4', motif: 'orbit',
+      kicker: ['AI platform', 'In development', 'Lead engineer'],
+      intro: 'An AI-powered brand intelligence platform that gives large language models real, retrievable context about a brand.',
+      facts: [['Role', 'Architecture & build'], ['Type', 'Product'], ['Infra', 'AWS Lightsail'], ['Status', 'In development']],
+      challenge: 'Generic LLM output knows nothing about a specific brand. The platform needed to retrieve the right brand context at query time and feed it to the model — fast, and without leaking one tenant\'s data into another\'s answers.',
+      approach: ['Claude LLM integration behind a typed Node.js / TypeScript service layer', 'Vector search for brand-context retrieval (retrieval-augmented generation)', 'PostgreSQL for structured data, Cloudflare R2 for object storage', 'Developer CLI for operating and testing the platform', 'Deployed on AWS Lightsail'],
+      arch: [['Client', 'Web app · Developer CLI'], ['API', 'Node.js · TypeScript'], ['Retrieval', 'Embeddings · Vector search'], ['Model', 'Claude LLM'], ['Storage', 'PostgreSQL · Cloudflare R2'], ['Infra', 'AWS Lightsail']],
+      stack: ['Node.js', 'TypeScript', 'PostgreSQL', 'Vector Search', 'Claude API', 'Cloudflare R2', 'AWS Lightsail']
+    },
+    {
+      id: 'renol', title: 'Renol Foods', disc: 'Client · Creative dev', year: '2026', v: 'v1', motif: 'waves',
+      kicker: ['Client project', 'Live', 'Design & engineering'],
+      intro: 'A responsive website for a food-powder manufacturer, built around an interactive WebGL product showcase.',
+      facts: [['Role', 'Design & build'], ['Client', 'Renol Foods'], ['Catalogue', '37 products · 6 categories'], ['Hosting', 'Vercel']],
+      challenge: 'Make powdered food products feel tactile and premium on screen while keeping a 37-product catalogue fast, filterable and easy to enquire about.',
+      approach: ['Scroll- and drag-driven product showcase with GSAP', 'WebGL shader-rendered 3D fruit carousel with particle effects', 'Filterable product listing across 6 categories', 'Licence badges and a WhatsApp-based enquiry flow', 'Static-first Astro build deployed on Vercel'],
+      arch: [['Build', 'Astro · TypeScript'], ['Motion', 'GSAP · WebGL (GLSL)'], ['UI', 'Tailwind CSS'], ['Conversion', 'WhatsApp enquiry'], ['Edge', 'Vercel CDN']],
+      stack: ['Astro', 'TypeScript', 'Tailwind CSS', 'GSAP', 'WebGL', 'GLSL', 'Vercel'],
       live: 'https://renolfoods.com'
     },
     {
-      title: 'Aetrova', short: 'AE', cover: 'c4', cat: ['ai', 'fullstack'], meta: 'AI platform · 2026',
-      desc: 'AI-powered brand intelligence platform with Claude LLM integration.',
-      points: ['Vector search for brand-context retrieval (RAG)', 'PostgreSQL + Cloudflare R2 storage', 'Deployed on AWS Lightsail with a developer CLI'],
-      tags: ['Node.js', 'TypeScript', 'PostgreSQL', 'Vector Search', 'Claude', 'AWS']
-    },
-    {
-      title: 'Terrafido Impex', short: 'TI', cover: 'c2', cat: ['client'], meta: 'Client project · 2026',
-      desc: 'B2B corporate website for a PAN-India construction-chemical supplier.',
-      points: ['9-product catalogue, machinery gallery & ISO certification showcase', 'WhatsApp inquiry flow', 'Next.js App Router with Framer Motion animations'],
-      tags: ['Next.js', 'TypeScript', 'Tailwind', 'Framer Motion', 'shadcn/ui', 'Vercel'],
+      id: 'terrafido', title: 'Terrafido Impex', disc: 'Client · B2B web', year: '2026', v: 'v2', motif: 'grid',
+      kicker: ['Client project', 'Live', 'Full build'],
+      intro: 'A B2B corporate website for a PAN-India construction-chemical supplier.',
+      facts: [['Role', 'Design & build'], ['Client', 'Terrafido Impex'], ['Catalogue', '9 products'], ['Hosting', 'Vercel']],
+      challenge: 'Present technical construction chemicals with enough credibility for B2B buyers — certifications, machinery and products — and turn visits into qualified enquiries.',
+      approach: ['Next.js App Router with TypeScript', '9-product catalogue, machinery gallery and ISO certification showcase', 'Framer Motion animations and shadcn/ui components', 'WhatsApp inquiry flow for fast B2B leads'],
+      arch: [['Framework', 'Next.js App Router'], ['UI', 'Tailwind · shadcn/ui'], ['Motion', 'Framer Motion'], ['Conversion', 'WhatsApp inquiry'], ['Edge', 'Vercel']],
+      stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'shadcn/ui', 'Vercel'],
       live: 'https://terrafidoimpex.com'
     },
     {
-      title: 'Startup24 Support', short: 'S24', cover: 'c6', cat: ['client', 'fullstack'], meta: 'Client project · 2025',
-      desc: 'Production consultancy website with a custom admin dashboard.',
-      points: ['SSR/CSR rendering with Next.js', 'PostgreSQL, AWS S3 media storage & PostHog analytics', 'Full Hostinger cPanel deployment incl. domain & DNS'],
-      tags: ['Next.js', 'PostgreSQL', 'AWS S3', 'shadcn/ui', 'PostHog'],
+      id: 'startup24', title: 'Startup24 Support', disc: 'Client · Full-stack', year: '2025', v: 'v6', motif: 'bars',
+      kicker: ['Client project', 'Live', 'Full-stack & deployment'],
+      intro: 'A production consultancy platform with a custom admin dashboard, media storage and product analytics.',
+      facts: [['Role', 'Full-stack & DevOps'], ['Client', 'Startup24 Support'], ['Data', 'PostgreSQL · S3'], ['Hosting', 'Hostinger cPanel']],
+      challenge: 'Give a non-technical team full control of their content while keeping the public site fast and measurable — and own the deployment end to end.',
+      approach: ['Next.js with mixed SSR / CSR rendering', 'Custom admin dashboard backed by PostgreSQL', 'AWS S3 media storage', 'PostHog analytics', 'Full Hostinger cPanel deployment including domain and DNS configuration'],
+      arch: [['Client', 'Next.js SSR / CSR'], ['Admin', 'Custom dashboard'], ['Data', 'PostgreSQL'], ['Media', 'AWS S3'], ['Insight', 'PostHog'], ['Infra', 'cPanel · DNS']],
+      stack: ['Next.js', 'PostgreSQL', 'AWS S3', 'shadcn/ui', 'PostHog', 'cPanel'],
       live: 'https://startup24support.com'
     },
     {
-      title: 'Adhyay Placement Portal', short: 'AP', cover: 'c5', cat: ['fullstack'], meta: 'Mobile + web · In progress',
-      desc: 'Recruitment platform with three user roles and strict per-role data isolation.',
-      points: ['Normalized PostgreSQL schema of 7 related tables', 'Supabase Row-Level Security policies per role', 'Role-based authentication with JWT'],
-      tags: ['React Native', 'Expo', 'TypeScript', 'Supabase', 'PostgreSQL', 'RLS'],
+      id: 'adhyay', title: 'Adhyay Placement', disc: 'Mobile · Data security', year: '2026', v: 'v5', motif: 'nodes',
+      kicker: ['Product', 'In progress', 'Mobile + web'],
+      intro: 'A recruitment platform with three user roles, where the database itself guarantees each role sees only its own data.',
+      facts: [['Role', 'Full-stack'], ['Roles', '3 user roles'], ['Schema', '7 related tables'], ['Security', 'Row-Level Security']],
+      challenge: 'Students, recruiters and administrators share one database. A single missed check in application code could expose private data — so isolation had to live in the database too.',
+      approach: ['Normalized PostgreSQL schema of 7 related tables', 'Supabase Row-Level Security policies per role', 'Role-based authentication with JWT', 'React Native + Expo client in TypeScript'],
+      arch: [['Client', 'React Native · Expo'], ['Auth', 'Supabase Auth · JWT'], ['Policy', 'Row-Level Security'], ['Data', 'PostgreSQL (7 tables)']],
+      stack: ['React Native', 'Expo', 'TypeScript', 'Supabase', 'PostgreSQL', 'RLS', 'JWT'],
       live: 'https://adhyayplacement.vercel.app', code: GH + 'adhyay_placement_portal'
     },
     {
-      title: 'Warehouse Management System', short: 'WMS', cover: 'c3', cat: ['fullstack'], meta: 'Full-stack · 2026',
-      desc: 'Warehouse service & inventory management with real-time tracking.',
-      points: ['10+ secure REST endpoints with JWT auth', 'Role-specific data permissions (RBAC) aligned with OWASP Top 10', 'MVC backend: routes, controllers, models'],
-      tags: ['Angular', 'React', 'Node.js', 'Express', 'MongoDB', 'RBAC'],
+      id: 'wms', title: 'Warehouse OS', disc: 'Full-stack · RBAC', year: '2026', v: 'v3', motif: 'stack',
+      kicker: ['Full-stack system', 'Open source', 'MEAN / MERN'],
+      intro: 'A warehouse service and inventory management system with real-time tracking and role-specific permissions.',
+      facts: [['Role', 'Architecture & build'], ['API', '10+ secure endpoints'], ['Auth', 'JWT · RBAC'], ['Pattern', 'MVC']],
+      challenge: 'Warehouse staff, managers and admins need different views of the same live inventory — without any role reaching data it should not.',
+      approach: ['10+ secure REST endpoints with JWT authentication', 'Role-based access control aligned with OWASP Top 10', 'Real-time inventory tracking', 'Backend structured as routes → controllers → models'],
+      arch: [['Client', 'Angular / React'], ['API', 'Express REST'], ['Auth', 'JWT · RBAC middleware'], ['Logic', 'Controllers · Models'], ['Data', 'MongoDB']],
+      stack: ['Angular', 'React', 'Node.js', 'Express', 'MongoDB', 'JWT', 'RBAC'],
       code: GH + 'Warehouse-Management-System'
     },
     {
-      title: 'Adhyaksh — Desktop AI Assistant', short: 'AI', cover: 'c7', cat: ['ai'], meta: 'AI · Local-first',
-      desc: 'Private, local-first desktop assistant for Windows supporting English, Hindi, Gujarati, Hinglish and Gujlish.',
-      points: ['Offline voice and vision', 'RAG notebooks over your own documents', 'Desktop HUD interface'],
-      tags: ['Python', 'LLM', 'RAG', 'Speech', 'Vision'],
+      id: 'adhyaksh', title: 'Adhyaksh', disc: 'AI · Local-first desktop', year: '2026', v: 'v7', motif: 'rings',
+      kicker: ['AI assistant', 'Open source', 'Local-first'],
+      intro: 'A private, local-first desktop assistant for Windows that understands English, Hindi, Gujarati, Hinglish and Gujlish.',
+      facts: [['Role', 'Solo build'], ['Platform', 'Windows desktop'], ['Languages', '5 incl. code-mixed'], ['Privacy', 'Offline-first']],
+      challenge: 'Most assistants send everything to the cloud and only understand English. This one needed to run privately on the user\'s machine and understand how people in Gujarat actually speak.',
+      approach: ['Offline voice and vision', 'RAG notebooks over the user\'s own documents', 'Desktop HUD interface', 'Support for code-mixed Hinglish and Gujlish'],
+      arch: [['Input', 'Voice · Vision · Text'], ['Language', 'EN · HI · GU · mixed'], ['Memory', 'RAG notebooks'], ['Output', 'Desktop HUD']],
+      stack: ['Python', 'LLM', 'RAG', 'Speech', 'Vision'],
       code: GH + 'adhyaksh_claude'
     },
     {
-      title: 'Library Management System', short: 'LMS', cover: 'c8', cat: ['fullstack'], meta: 'MERN · 2025',
-      desc: 'Library platform for admins and members — books, issue/return, fines and reports.',
-      points: ['JWT login with admin/member RBAC', 'Input validation & parameterised queries against SQLi and XSS', 'Admin dashboard with reports'],
-      tags: ['MongoDB', 'Express', 'React', 'Node.js', 'JWT'],
+      id: 'lms', title: 'Library System', disc: 'MERN · Secure APIs', year: '2025', v: 'v8', motif: 'lines',
+      kicker: ['Full-stack system', 'Open source', 'MERN'],
+      intro: 'A library platform where admins and members manage books, issues, returns, fines and reports.',
+      facts: [['Role', 'Full-stack'], ['Auth', 'JWT · RBAC'], ['Users', 'Admins & members'], ['Focus', 'SQLi / XSS hardening']],
+      challenge: 'Two very different user types share one system, and every form is a potential injection point.',
+      approach: ['React frontend with Express REST APIs on MongoDB', 'JWT login with admin / member role separation', 'Input validation and parameterised queries to eliminate SQL injection and XSS', 'Admin dashboard with fines and reports'],
+      arch: [['Client', 'React'], ['API', 'Express REST'], ['Auth', 'JWT · RBAC'], ['Data', 'MongoDB']],
+      stack: ['MongoDB', 'Express', 'React', 'Node.js', 'JWT', 'RBAC'],
       code: GH + 'LibraryManagementSystem'
-    },
-    {
-      title: 'CyberShield', short: 'CS', cover: 'c7', cat: ['fullstack'], meta: 'Security · Full-stack',
-      desc: 'Full-stack cybersecurity vulnerability tracker for logging, triaging and following up on findings.',
-      points: [], tags: ['JavaScript', 'Node.js', 'Security'],
-      code: GH + 'cybershield'
-    },
-    {
-      title: 'Attire', short: 'AT', cover: 'c4', cat: ['ai'], meta: 'AI · App',
-      desc: 'AI wardrobe & outfit organiser that helps plan what to wear from your own closet.',
-      points: [], tags: ['TypeScript', 'AI'],
-      code: GH + 'Attire'
-    },
-    {
-      title: 'Metro Hacks Morning Brief', short: 'MH', cover: 'c6', cat: ['ai', 'fullstack'], meta: 'Hackathon · PS-13',
-      desc: 'Upload Metro, BRTS and AMTS daily data and get a one-page brief flagging unusual ridership changes.',
-      points: [], tags: ['JavaScript', 'Data', 'Hackathon'],
-      code: GH + 'metro-hacks-morning-brief'
-    },
-    {
-      title: 'PasswordShield', short: 'PS', cover: 'c3', cat: ['fullstack'], meta: 'Security tool',
-      desc: 'Checks password strength, generates strong passwords and checks for known password leaks.',
-      points: [], tags: ['Python', 'Security'],
-      code: GH + 'PasswordShield'
     }
   ];
 
-  var termLines = [
-    [['t-p', '$ '], ['', 'whoami']],
-    [['t-g', 'chintan_hirpara'], ['t-c', '  # full-stack developer']],
-    [['t-p', '$ '], ['', 'cat profile.json']],
-    [['', '{']],
-    [['t-k', '  "location"'], ['', ': '], ['t-s', '"Ahmedabad, IN"'], ['', ',']],
-    [['t-k', '  "stack"'], ['', ': ['], ['t-s', '"React"'], ['', ', '], ['t-s', '"Next.js"'], ['', ', '], ['t-s', '"Node"'], ['', ', '], ['t-s', '"PostgreSQL"'], ['', '],']],
-    [['t-k', '  "focus"'], ['', ': ['], ['t-s', '"secure APIs"'], ['', ', '], ['t-s', '"AI/LLM"'], ['', ', '], ['t-s', '"great UX"'], ['', '],']],
-    [['t-k', '  "security"'], ['', ': ['], ['t-s', '"OWASP Top 10"'], ['', ', '], ['t-s', '"JWT"'], ['', ', '], ['t-s', '"RBAC"'], ['', '],']],
-    [['t-k', '  "education"'], ['', ': '], ['t-s', '"M.Sc. IT (2027)"'], ['', ',']],
-    [['t-k', '  "available"'], ['', ': '], ['t-g', 'true']],
-    [['', '}']],
-    [['t-p', '$ '], ['', 'npm run build-something-great'], ['t-c', ' ▋']]
+  var archive = [
+    ['CyberShield', 'Full-stack vulnerability tracker', GH + 'cybershield'],
+    ['PasswordShield', 'Strength, generation & leak checks', GH + 'PasswordShield'],
+    ['Attire', 'AI wardrobe & outfit organiser', GH + 'Attire'],
+    ['Metro Hacks Brief', 'Transit ridership anomaly brief', GH + 'metro-hacks-morning-brief'],
+    ['Document Q&A Chat', 'Chat with your documents', GH + 'document_qa_chat'],
+    ['Rustom Car Dealer', 'Django dealership, customer & admin', GH + 'RustomCarDealer'],
+    ['Music Player', 'Android · Kotlin', GH + 'MusicPlayer'],
+    ['Daily Thought', 'Android · Kotlin', GH + 'DailyThought'],
+    ['To-Do', 'Android · Kotlin', GH + 'ToDoApp']
   ];
 
-  /* ---------- Year ---------- */
-  var y = $('#year'); if (y) y.textContent = String(new Date().getFullYear());
+  var stack = [
+    ['Languages', ['TypeScript', 'JavaScript', 'SQL', 'Python', 'Kotlin', 'Java', 'HTML / CSS']],
+    ['Frontend', ['React', 'Next.js', 'Angular', 'Astro', 'Redux Toolkit', 'Tailwind', 'GSAP · WebGL']],
+    ['Backend', ['Node.js', 'Express', 'NestJS', 'REST', 'MVC', 'React Native']],
+    ['Data', ['PostgreSQL', 'MongoDB', 'MySQL', 'Supabase', 'Firebase', 'Vector DB']],
+    ['Security', ['OWASP Top 10', 'JWT / OAuth', 'RBAC · RLS', 'Burp Suite', 'Metasploit', 'Kali Linux']],
+    ['Cloud & tools', ['AWS', 'Cloudflare R2', 'Vercel', 'Git · GitHub', 'Postman', 'PostHog', 'Jira']]
+  ];
 
-  /* ---------- Email (assembled at runtime to deter scrapers) ---------- */
+  var layers = [
+    { k: 'L0', l: 'Edge & CDN', s: 'Vercel · Cloudflare', h: 'The perimeter', p: 'Requests hit a CDN first. Static assets are cached, TLS is enforced and security headers are applied before any code runs.', b: ['HTTPS only + HSTS', 'Strict Content-Security-Policy', 'Frame, MIME & referrer headers'] },
+    { k: 'L1', l: 'Client', s: 'React · Next.js', h: 'Fast, honest UI', p: 'Server-render what search engines and first paint need; hydrate only what must be interactive. The client never holds secrets.', b: ['SSR / static where possible', 'No secrets in bundles', 'Escaped output — no raw HTML'] },
+    { k: 'L2', l: 'Auth', s: 'JWT · OAuth', h: 'Who are you?', p: 'Short-lived tokens, verified on every request. Sessions are revocable and credentials never touch logs.', b: ['Signed, expiring tokens', 'Hashed credentials', 'Rate-limited sign-in'] },
+    { k: 'L3', l: 'API', s: 'Node · Express · Nest', h: 'What may you do?', p: 'Every handler validates its input against a schema and checks role-based permissions before touching data.', b: ['Schema validation on every route', 'RBAC middleware', 'Uniform error contracts'] },
+    { k: 'L4', l: 'Data', s: 'PostgreSQL · Mongo', h: 'Second lock', p: 'Parameterised queries only. Where the platform allows, Row-Level Security makes the database itself refuse cross-role reads.', b: ['Parameterised queries', 'Row-Level Security policies', 'Least-privilege DB roles'] },
+    { k: 'L5', l: 'Intelligence', s: 'LLM · RAG · Vectors', h: 'Grounded AI', p: 'Model calls stay server-side, grounded in retrieved context, with tenant boundaries respected at retrieval time.', b: ['Server-side model keys', 'Retrieval scoped per tenant', 'Outputs treated as untrusted'] }
+  ];
+
+  /* =========================================================
+   * PRELOADER + HERO INTRO
+   * ========================================================= */
+  var hero = $('.hero');
+  $$('[data-split]').forEach(function (n) {
+    var t = n.textContent; n.textContent = '';
+    n.setAttribute('aria-hidden', 'true');
+    t.split('').forEach(function (c, i) {
+      var s = el('span', { class: 'ch', text: c });
+      s.style.transitionDelay = (i * 45) + 'ms';
+      n.appendChild(s);
+    });
+  });
+  function startHero() { requestAnimationFrame(function () { hero.classList.add('in'); }); }
+
+  var loader = $('#loader');
+  var seen = store('sessionStorage', 'ch-seen');
+  if (reduce || seen) { loader.classList.add('skip-it'); startHero(); }
+  else {
+    store('sessionStorage', 'ch-seen', '1');
+    document.body.classList.add('locked');
+    var words = $$('.loader-words span'), wi = 0, num = $('#loader-num'), bar = $('#loader-bar');
+    words[0].classList.add('on');
+    var wTimer = setInterval(function () {
+      words[wi].classList.remove('on'); words[wi].classList.add('off');
+      wi = (wi + 1) % words.length;
+      words[wi].classList.remove('off'); words[wi].classList.add('on');
+    }, 420);
+    var t0 = performance.now(), dur = 1900;
+    (function step(now) {
+      var p = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - p, 3), v = Math.round(e * 100);
+      num.textContent = ('00' + v).slice(-3);
+      bar.style.transform = 'scaleX(' + e + ')';
+      if (p < 1) requestAnimationFrame(step);
+      else {
+        clearInterval(wTimer);
+        setTimeout(function () {
+          loader.classList.add('done');
+          document.body.classList.remove('locked');
+          setTimeout(startHero, 250);
+          setTimeout(function () { loader.classList.add('skip-it'); }, 1200);
+        }, 200);
+      }
+    })(t0);
+  }
+
+  /* =========================================================
+   * CLOCK (Ahmedabad / IST)
+   * ========================================================= */
+  var clock = $('#clock');
+  var fmt = null;
+  try { fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); } catch (e) { /* old browser */ }
+  function tick() { if (fmt) clock.textContent = 'AMD ' + fmt.format(new Date()) + ' IST'; }
+  tick(); setInterval(tick, 1000);
+  $('#year').textContent = String(new Date().getFullYear());
+
+  /* =========================================================
+   * EMAIL (assembled at runtime to deter scrapers)
+   * ========================================================= */
   var mail = ['chintan', 'secdev'].join('.') + String.fromCharCode(64) + ['gmail', 'com'].join('.');
   $$('.js-email').forEach(function (a) { a.setAttribute('href', 'mailto:' + mail); });
-  var copyBtn = $('#copy-email'), copyStatus = $('#copy-status');
-  if (copyBtn) copyBtn.addEventListener('click', function () {
-    var done = function () { copyStatus.textContent = '✓ Copied ' + mail; setTimeout(function () { copyStatus.textContent = ''; }, 3000); };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(mail).then(done, function () { copyStatus.textContent = mail; });
-    else copyStatus.textContent = mail;
+  $('#email-text').textContent = mail;
+  var copyStatus = $('#copy-status');
+  $('#copy-email').addEventListener('click', function () {
+    var ok = function () { copyStatus.textContent = 'Copied to clipboard ✓'; setTimeout(function () { copyStatus.textContent = 'Click to copy'; }, 2400); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(mail).then(ok, function () { location.href = 'mailto:' + mail; });
+    else location.href = 'mailto:' + mail;
   });
 
-  /* ---------- Theme ---------- */
-  var root = document.documentElement;
-  function setTheme(t) {
-    root.setAttribute('data-theme', t);
-    try { localStorage.setItem('theme', t); } catch (e) { /* ignore */ }
-    var m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'light' ? '#f6f7fb' : '#07090f');
-  }
-  function toggleTheme() { setTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); }
-  $('#theme-toggle').addEventListener('click', toggleTheme);
-
-  /* ---------- Mobile menu ---------- */
-  var menuBtn = $('#menu-btn'), navLinks = $('#nav-links');
-  function closeMenu() { navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
-  menuBtn.addEventListener('click', function () {
-    var open = navLinks.classList.toggle('open');
+  /* =========================================================
+   * MENU
+   * ========================================================= */
+  var menu = $('#menu'), menuBtn = $('#menu-open'), menuLabel = $('span', menuBtn);
+  function setMenu(open) {
+    if (open) { menu.hidden = false; requestAnimationFrame(function () { menu.classList.add('open'); }); }
+    else { menu.classList.remove('open'); setTimeout(function () { if (!menu.classList.contains('open')) menu.hidden = true; }, 800); }
     menuBtn.setAttribute('aria-expanded', String(open));
-  });
-  $$('a', navLinks).forEach(function (a) { a.addEventListener('click', closeMenu); });
-
-  /* ---------- Nav on scroll + progress ---------- */
-  var nav = $('.nav'), bar = $('.progress'), lastY = 0, ticking = false;
-  function onScroll() {
-    var sy = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
-    nav.classList.toggle('scrolled', sy > 20);
-    nav.classList.toggle('hide', sy > lastY && sy > 400 && !navLinks.classList.contains('open'));
-    bar.style.transform = 'scaleX(' + (h > 0 ? sy / h : 0) + ')';
-    lastY = sy; ticking = false;
+    menuLabel.textContent = open ? 'Close' : 'Menu';
+    document.body.classList.toggle('locked', open);
+    if (open) setTimeout(function () { var f = $('a', menu); if (f) f.focus(); }, 300);
   }
-  window.addEventListener('scroll', function () { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
-  onScroll();
+  menuBtn.addEventListener('click', function () { setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'); });
+  $$('a', menu).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
 
-  /* Active section highlight */
-  var linkMap = {};
-  $$('.nav-links a').forEach(function (a) { linkMap[a.getAttribute('href').slice(1)] = a; });
-  if ('IntersectionObserver' in window) {
-    var secObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          Object.keys(linkMap).forEach(function (k) { linkMap[k].classList.remove('active'); });
-          if (linkMap[e.target.id]) linkMap[e.target.id].classList.add('active');
-        }
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    $$('main section[id]').forEach(function (s) { secObs.observe(s); });
-  }
-
-  /* ---------- Typed text ---------- */
-  var words = ['secure web applications', 'full-stack products', 'AI-powered platforms', 'REST APIs that scale', 'pixel-perfect UIs'];
-  var typed = $('#typed');
-  if (typed && !reduceMotion) {
-    var wi = 0, ci = words[0].length, del = true;
-    (function tick() {
-      var w = words[wi];
-      ci += del ? -1 : 1;
-      typed.textContent = w.slice(0, ci);
-      var wait = del ? 35 : 75;
-      if (!del && ci === w.length) { del = true; wait = 1800; }
-      else if (del && ci === 0) { del = false; wi = (wi + 1) % words.length; wait = 350; }
-      setTimeout(tick, wait);
-    })();
-  }
-
-  /* ---------- Terminal ---------- */
-  var code = $('#term code');
-  if (code) {
-    var lineEls = termLines.map(function (parts) {
-      var line = el('span', { class: 'line' });
-      parts.forEach(function (p) { line.appendChild(el('span', { class: p[0], text: p[1] })); });
-      return line;
-    });
-    if (reduceMotion) lineEls.forEach(function (l) { code.appendChild(l); code.appendChild(document.createTextNode('\n')); });
-    else {
-      var li = 0;
-      (function nextLine() {
-        if (li >= lineEls.length) return;
-        var src = lineEls[li], dst = el('span', { class: 'line' });
-        code.appendChild(dst); code.appendChild(document.createTextNode('\n'));
-        var spans = Array.prototype.slice.call(src.childNodes), si = 0;
-        var isCmd = src.firstChild && src.firstChild.textContent === '$ ';
-        (function nextSpan() {
-          if (si >= spans.length) { li++; setTimeout(nextLine, isCmd ? 280 : 70); return; }
-          var s = spans[si], text = s.textContent, out = el('span', { class: s.className }), k = 0;
-          dst.appendChild(out);
-          (function type() {
-            if (k >= text.length) { si++; nextSpan(); return; }
-            out.textContent += text[k++];
-            setTimeout(type, isCmd ? 45 : 8);
-          })();
-        })();
-      })();
-    }
-  }
-
-  /* ---------- Skills ---------- */
-  var list = $('#skills-list'), marquee = $('#marquee');
-  skills.forEach(function (s) {
-    var dotEl = el('i'); dotEl.style.background = catColor[s[1]];
-    list.appendChild(el('li', { class: 'skill reveal', 'data-cat': s[1] }, [dotEl, el('span', { text: s[0] })]));
-  });
-  [0, 1].forEach(function () { skills.forEach(function (s) { marquee.appendChild(el('span', { text: s[0] })); }); });
-  $$('.skill-tabs button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      $$('.skill-tabs button').forEach(function (x) { x.setAttribute('aria-selected', 'false'); });
-      b.setAttribute('aria-selected', 'true');
-      var f = b.getAttribute('data-filter');
-      $$('.skill', list).forEach(function (li) { li.classList.toggle('hidden', f !== 'all' && li.getAttribute('data-cat') !== f); });
-    });
-  });
-
-  /* ---------- Projects ---------- */
-  var grid = $('#projects-grid');
-  projects.forEach(function (p) {
-    var links = el('div', { class: 'p-links' });
-    var live = p.live && safeUrl(p.live), codeUrl = p.code && safeUrl(p.code);
-    if (live) links.appendChild(el('a', { href: live, target: '_blank', rel: 'noopener noreferrer', text: 'Live site ↗' }));
-    if (codeUrl) links.appendChild(el('a', { href: codeUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Source code ↗' }));
-    var pts = p.points.length ? el('ul', { class: 'p-points' }, p.points.map(function (t) { return el('li', { text: t }); })) : null;
-    var card = el('article', { class: 'project reveal', 'data-cat': p.cat.join(' ') }, [
-      el('div', { class: 'p-cover ' + p.cover, 'aria-hidden': 'true' }, [el('b', { text: p.short })]),
-      el('div', { class: 'p-body' }, [
-        el('p', { class: 'p-meta', text: p.meta }),
-        el('h3', { text: p.title }),
-        el('p', { text: p.desc }),
-        pts,
-        el('ul', { class: 'tags', 'aria-label': 'Technologies' }, p.tags.map(function (t) { return el('li', { text: t }); })),
-        links.childNodes.length ? links : null
-      ])
+  /* =========================================================
+   * CAPABILITIES
+   * ========================================================= */
+  var capList = $('#cap-list');
+  capabilities.forEach(function (c, i) {
+    var id = 'cap-' + i;
+    var btn = el('button', { class: 'cap-btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': id, 'data-cursor': 'Open' }, [
+      el('span', { class: 'n', text: '(' + ('0' + (i + 1)).slice(-2) + ')' }),
+      el('span', { class: 't', text: c.t }),
+      el('span', { class: 'pm', 'aria-hidden': 'true' })
     ]);
-    if (finePointer) card.addEventListener('pointermove', function (e) {
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    var panel = el('div', { class: 'cap-panel', id: id, role: 'region' }, [
+      el('div', null, [el('div', { class: 'cap-inner' }, [
+        el('p', { text: c.d }),
+        el('ul', null, c.s.map(function (s) { return el('li', { text: s }); }))
+      ])])
+    ]);
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      panel.classList.toggle('open', open);
     });
-    grid.appendChild(card);
-  });
-  $$('.project-filters .chip').forEach(function (c) {
-    c.addEventListener('click', function () {
-      $$('.project-filters .chip').forEach(function (x) { x.classList.remove('active'); });
-      c.classList.add('active');
-      var f = c.getAttribute('data-pf');
-      $$('.project', grid).forEach(function (p) {
-        p.classList.toggle('hidden', f !== 'all' && p.getAttribute('data-cat').split(' ').indexOf(f) === -1);
-      });
-    });
+    capList.appendChild(el('li', { class: 'cap rv' }, [btn, panel]));
   });
 
-  /* ---------- Reveal + counters ---------- */
+  /* =========================================================
+   * PROJECT VISUALS (generated SVG motifs — no images)
+   * ========================================================= */
+  function motif(type) {
+    var s = svg('svg', { viewBox: '0 0 400 300', preserveAspectRatio: 'xMidYMid slice' });
+    var acc = '#ff4d00', w = 'rgba(255,255,255,.55)', i;
+    if (type === 'orbit') for (i = 1; i < 7; i++) s.appendChild(svg('circle', { cx: 200, cy: 150, r: i * 26, fill: 'none', stroke: i === 4 ? acc : w, 'stroke-width': i === 4 ? 1.5 : .6 }));
+    if (type === 'waves') for (i = 0; i < 9; i++) s.appendChild(svg('path', { d: 'M0 ' + (70 + i * 20) + ' C 100 ' + (20 + i * 20) + ', 300 ' + (130 + i * 20) + ', 400 ' + (70 + i * 20), fill: 'none', stroke: i === 4 ? acc : w, 'stroke-width': i === 4 ? 1.6 : .6 }));
+    if (type === 'grid') for (i = 0; i < 6; i++) for (var j = 0; j < 4; j++) s.appendChild(svg('rect', { x: 60 + i * 48, y: 60 + j * 48, width: 36, height: 36, fill: (i + j) % 5 === 0 ? acc : 'none', stroke: w, 'stroke-width': .6 }));
+    if (type === 'bars') for (i = 0; i < 12; i++) { var h = 30 + ((i * 37) % 150); s.appendChild(svg('rect', { x: 50 + i * 26, y: 240 - h, width: 14, height: h, fill: i === 8 ? acc : 'none', stroke: w, 'stroke-width': .6 })); }
+    if (type === 'nodes') { var pts = [[80, 90], [200, 60], [320, 100], [130, 200], [270, 210], [200, 140]]; pts.forEach(function (a, x) { pts.forEach(function (b, y) { if (x < y) s.appendChild(svg('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: w, 'stroke-width': .5 })); }); }); pts.forEach(function (p, x) { s.appendChild(svg('circle', { cx: p[0], cy: p[1], r: x === 5 ? 7 : 4, fill: x === 5 ? acc : '#fff' })); }); }
+    if (type === 'stack') for (i = 0; i < 6; i++) s.appendChild(svg('path', { d: 'M200 ' + (60 + i * 26) + ' l110 30 l-110 30 l-110 -30 z', fill: i === 0 ? acc : 'none', stroke: w, 'stroke-width': .7 }));
+    if (type === 'rings') for (i = 0; i < 5; i++) { s.appendChild(svg('circle', { cx: 150 + i * 25, cy: 150, r: 70, fill: 'none', stroke: i === 2 ? acc : w, 'stroke-width': i === 2 ? 1.5 : .6 })); }
+    if (type === 'lines') for (i = 0; i < 16; i++) s.appendChild(svg('line', { x1: 60 + i * 18, y1: 60, x2: 60 + i * 18, y2: 240 - (i % 4) * 22, stroke: i === 9 ? acc : w, 'stroke-width': i === 9 ? 3 : 1.2 }));
+    return s;
+  }
+  function viz(p, label) {
+    var d = el('div', { class: 'viz ' + p.v });
+    d.appendChild(motif(p.motif));
+    if (label) d.appendChild(el('span', { text: p.title }));
+    return d;
+  }
+
+  /* =========================================================
+   * WORK LIST + HOVER PREVIEW
+   * ========================================================= */
+  var workList = $('#work-list'), preview = $('#preview'), previewInner = $('#preview-inner');
+  projects.forEach(function (p, i) {
+    var row = el('button', { class: 'work-row', type: 'button', 'data-cursor': 'View case', 'aria-label': 'Open case study: ' + p.title }, [
+      el('span', { class: 'w-no', text: ('0' + (i + 1)).slice(-2) }),
+      el('span', { class: 'w-title', text: p.title }),
+      el('span', { class: 'w-disc', text: p.disc }),
+      el('span', { class: 'w-year', text: p.year }),
+      el('span', { class: 'w-arrow', 'aria-hidden': 'true', text: '→' })
+    ]);
+    row.addEventListener('click', function () { openCase(i); });
+    if (fine) {
+      row.addEventListener('pointerenter', function () {
+        previewInner.textContent = ''; previewInner.appendChild(viz(p, true)); preview.classList.add('on');
+      });
+      row.addEventListener('pointerleave', function () { preview.classList.remove('on'); });
+    }
+    workList.appendChild(el('li', { class: 'work-item rv' }, [row]));
+  });
+  var archiveList = $('#archive-list');
+  archive.forEach(function (a) {
+    var u = safeUrl(a[2]);
+    archiveList.appendChild(el('li', { class: 'rv' }, [el('a', { href: u, target: '_blank', rel: 'noopener noreferrer', 'data-cursor': 'Source' }, [el('b', { text: a[0] + ' ↗' }), el('span', { text: a[1] })])]));
+  });
+
+  /* =========================================================
+   * CASE STUDY DRAWER
+   * ========================================================= */
+  var drawer = $('#drawer'), panelEl = $('.drawer-panel', drawer), csBody = $('#cs-body'), lastFocus = null, current = 0;
+  function block(title, content) { return el('section', { class: 'cs-block' }, [el('h3', { text: title }), content]); }
+  function renderCase(i) {
+    var p = projects[i]; current = i;
+    csBody.textContent = '';
+    var links = el('div', { class: 'cs-links' });
+    if (p.live && safeUrl(p.live)) links.appendChild(el('a', { href: safeUrl(p.live), target: '_blank', rel: 'noopener noreferrer', text: 'Visit live site ↗' }));
+    if (p.code && safeUrl(p.code)) links.appendChild(el('a', { href: safeUrl(p.code), target: '_blank', rel: 'noopener noreferrer', text: 'View source ↗' }));
+    var prev = projects[(i - 1 + projects.length) % projects.length], next = projects[(i + 1) % projects.length];
+    var prevBtn = el('button', { type: 'button' }, [el('small', { text: '← Previous' }), el('span', { text: prev.title })]);
+    var nextBtn = el('button', { type: 'button' }, [el('small', { text: 'Next →' }), el('span', { text: next.title })]);
+    prevBtn.addEventListener('click', function () { renderCase((i - 1 + projects.length) % projects.length); panelEl.scrollTop = 0; });
+    nextBtn.addEventListener('click', function () { renderCase((i + 1) % projects.length); panelEl.scrollTop = 0; });
+
+    csBody.appendChild(el('div', { class: 'cs' }, [
+      el('p', { class: 'cs-kicker mono' }, p.kicker.map(function (k) { return el('span', { text: k }); })),
+      el('h2', { id: 'cs-title', text: p.title }),
+      el('p', { class: 'cs-intro', text: p.intro }),
+      el('div', { class: 'cs-cover' }, [viz(p, false)]),
+      el('dl', { class: 'cs-facts' }, p.facts.map(function (f) { return el('div', null, [el('dt', { text: f[0] }), el('dd', { text: f[1] })]); })),
+      block('The challenge', el('p', { text: p.challenge })),
+      block('What I built', el('ul', null, p.approach.map(function (a) { return el('li', { text: a }); }))),
+      block('Architecture', el('ol', { class: 'cs-arch' }, p.arch.map(function (a) { return el('li', null, [el('b', { text: a[0] }), el('span', { text: a[1] })]); }))),
+      block('Stack', el('ul', { class: 'cs-tags' }, p.stack.map(function (s) { return el('li', { text: s }); }))),
+      links.childNodes.length ? links : null,
+      el('nav', { class: 'cs-nav', 'aria-label': 'Case studies' }, [prevBtn, nextBtn])
+    ]));
+  }
+  function openCase(i) {
+    lastFocus = document.activeElement;
+    renderCase(i);
+    drawer.hidden = false; document.body.classList.add('locked');
+    preview.classList.remove('on');
+    requestAnimationFrame(function () { drawer.classList.add('open'); panelEl.scrollTop = 0; panelEl.focus(); });
+  }
+  function closeCase() {
+    drawer.classList.remove('open'); document.body.classList.remove('locked');
+    setTimeout(function () { drawer.hidden = true; }, 900);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $$('[data-close]', drawer).forEach(function (b) { b.addEventListener('click', closeCase); });
+  drawer.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var f = $$('button, a[href]', panelEl); if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!drawer.hidden) closeCase();
+    else if (menuBtn.getAttribute('aria-expanded') === 'true') { setMenu(false); menuBtn.focus(); }
+  });
+
+  /* =========================================================
+   * ARCHITECTURE / PROCESS
+   * ========================================================= */
+  var nodesEl = $('#arch-nodes'), detail = $('#arch-detail'), archSvg = $('#arch-svg'), active = -1, userPicked = false;
+  layers.forEach(function (L, i) {
+    var b = el('button', { class: 'arch-node', type: 'button', 'aria-pressed': 'false' }, [
+      el('span', { class: 'k', text: L.k }), el('span', { class: 'l', text: L.l }), el('span', { class: 's', text: L.s })
+    ]);
+    var pick = function () { setLayer(i); };
+    b.addEventListener('click', function () { userPicked = true; pick(); });
+    if (fine) b.addEventListener('pointerenter', function () { userPicked = true; pick(); });
+    b.addEventListener('focus', pick);
+    nodesEl.appendChild(el('li', { class: 'rv' }, [b]));
+  });
+  var nodeBtns = $$('.arch-node', nodesEl);
+  function setLayer(i) {
+    if (i === active) return; active = i;
+    nodeBtns.forEach(function (b, j) { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+    var L = layers[i];
+    detail.textContent = '';
+    detail.appendChild(el('p', { class: 'mono', text: L.k + ' — ' + L.l }));
+    detail.appendChild(el('h3', { text: L.h }));
+    detail.appendChild(el('p', { text: L.p }));
+    detail.appendChild(el('ul', null, L.b.map(function (x) { return el('li', { text: x }); })));
+  }
+  setLayer(0);
+  // auto-advance until the visitor interacts
+  if (!reduce) setInterval(function () { if (!userPicked && isVisible(nodesEl)) setLayer((active + 1) % layers.length); }, 2600);
+  function isVisible(n) { var r = n.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }
+
+  // connector path + travelling packet
+  var flowPath = null, flowDot = null;
+  function drawArch() {
+    if (!archSvg || getComputedStyle(archSvg).display === 'none') return;
+    var base = archSvg.getBoundingClientRect();
+    var d = '';
+    nodeBtns.forEach(function (b, i) {
+      var r = b.getBoundingClientRect(), x = r.left - base.left - 18, y = r.top - base.top + r.height / 2;
+      d += (i ? ' L ' : 'M ') + x.toFixed(1) + ' ' + y.toFixed(1);
+    });
+    archSvg.textContent = '';
+    flowPath = svg('path', { d: d, class: 'flow-path' });
+    flowDot = svg('circle', { r: 4, class: 'flow-dot' });
+    archSvg.appendChild(flowPath);
+    nodeBtns.forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      archSvg.appendChild(svg('circle', { cx: r.left - base.left - 18, cy: r.top - base.top + r.height / 2, r: 2.5, fill: 'currentColor', opacity: .5 }));
+    });
+    archSvg.appendChild(flowDot);
+  }
+  var flowT = 0;
+  function animFlow() {
+    if (flowPath && flowDot && !reduce) {
+      var len = flowPath.getTotalLength();
+      if (len) { flowT = (flowT + 1.6) % len; var pt = flowPath.getPointAtLength(flowT); flowDot.setAttribute('cx', pt.x); flowDot.setAttribute('cy', pt.y); }
+    }
+    requestAnimationFrame(animFlow);
+  }
+
+  /* =========================================================
+   * STACK
+   * ========================================================= */
+  var stackGrid = $('#stack-grid');
+  stack.forEach(function (c) {
+    stackGrid.appendChild(el('div', { class: 'stack-col rv' }, [el('h3', { text: c[0] }), el('ul', null, c[1].map(function (s) { return el('li', { text: s }); }))]));
+  });
+
+  /* =========================================================
+   * MANIFESTO — words light up with scroll
+   * ========================================================= */
+  var manifesto = $('#manifesto'), mWords = [];
+  if (manifesto) {
+    var txt = manifesto.textContent.trim(); manifesto.textContent = '';
+    txt.split(/\s+/).forEach(function (w, i, arr) {
+      var s = el('span', { class: 'w', text: w }); mWords.push(s);
+      manifesto.appendChild(s); if (i < arr.length - 1) manifesto.appendChild(document.createTextNode(' '));
+    });
+  }
+  function updateManifesto() {
+    if (!manifesto || reduce) return;
+    var r = manifesto.getBoundingClientRect();
+    var p = clamp((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35), 0, 1);
+    var n = Math.floor(p * mWords.length * 1.05);
+    for (var i = 0; i < mWords.length; i++) mWords[i].classList.toggle('lit', i < n);
+  }
+
+  /* =========================================================
+   * MARQUEE (scroll-velocity aware)
+   * ========================================================= */
+  var band = $('#band');
+  if (band) { var clone = Array.prototype.slice.call(band.children); for (var c = 0; c < 3; c++) clone.forEach(function (n) { band.appendChild(n.cloneNode(true)); }); }
+  var bandX = 0, lastSY = window.scrollY, vel = 0, dir = 1;
+  function animBand() {
+    if (band && !reduce) {
+      var sy = window.scrollY, dy = sy - lastSY; lastSY = sy;
+      if (dy !== 0) dir = dy > 0 ? 1 : -1;
+      vel += (Math.abs(dy) * 0.25 - vel) * 0.1;
+      bandX -= (0.6 + vel) * dir;
+      var half = band.scrollWidth / 2;
+      if (half) { if (bandX <= -half) bandX += half; if (bandX > 0) bandX -= half; }
+      band.style.transform = 'translate3d(' + bandX + 'px,0,0)';
+    }
+    requestAnimationFrame(animBand);
+  }
+
+  /* =========================================================
+   * REVEALS + COUNTERS
+   * ========================================================= */
+  ['.sec-head', '.display', '.about-cols > *', '.principles li', '.ledger li', '.pubs li', '.certs li', '.sub', '.contact-title', '.contact-row', '.figures li', '.process-lead', '.archive h3']
+    .forEach(function (s) { $$(s).forEach(function (n) { n.classList.add('rv'); }); });
   function countUp(b) {
-    var target = parseInt(b.getAttribute('data-count'), 10) || 0, suf = b.getAttribute('data-suffix') || '';
-    if (reduceMotion) { b.textContent = target + suf; return; }
-    var start = performance.now(), dur = 1400;
-    (function step(now) {
-      var t = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - t, 3);
-      b.textContent = Math.round(target * e) + suf;
-      if (t < 1) requestAnimationFrame(step);
-    })(start);
+    var target = parseInt(b.getAttribute('data-count'), 10) || 0;
+    if (reduce) { b.textContent = String(target); return; }
+    var s = performance.now();
+    (function st(now) { var t = clamp((now - s) / 1600, 0, 1); b.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 4)))); if (t < 1) requestAnimationFrame(st); })(s);
   }
   if ('IntersectionObserver' in window) {
-    var revObs = new IntersectionObserver(function (entries) {
+    var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         e.target.classList.add('in');
-        var b = e.target.querySelector && e.target.querySelector('[data-count]');
-        if (b) countUp(b);
-        revObs.unobserve(e.target);
+        var b = e.target.querySelector('[data-count]'); if (b) countUp(b);
+        io.unobserve(e.target);
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    $$('.reveal').forEach(function (r, i) {
-      r.style.transitionDelay = (i % 4) * 70 + 'ms';
-      revObs.observe(r);
+    }, { threshold: 0.1, rootMargin: '0px 0px -8% 0px' });
+    var groups = {};
+    $$('.rv').forEach(function (n) {
+      var key = n.parentNode ? (n.parentNode.id || n.parentNode.className) : '';
+      groups[key] = (groups[key] || 0) + 1;
+      n.style.transitionDelay = Math.min((groups[key] - 1) % 6, 5) * 60 + 'ms';
+      io.observe(n);
     });
-  } else {
-    $$('.reveal').forEach(function (r) { r.classList.add('in'); });
-    $$('[data-count]').forEach(countUp);
-  }
+  } else { $$('.rv').forEach(function (n) { n.classList.add('in'); }); $$('[data-count]').forEach(countUp); }
 
-  /* ---------- Pointer effects (desktop only) ---------- */
-  if (finePointer && !reduceMotion) {
-    var glow = $('.cursor-glow');
-    window.addEventListener('pointermove', function (e) {
-      glow.style.opacity = '1';
-      glow.style.transform = 'translate(' + (e.clientX - 260) + 'px,' + (e.clientY - 260) + 'px)';
-    }, { passive: true });
-
-    $$('.tilt').forEach(function (t) {
-      t.addEventListener('pointermove', function (e) {
-        var r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, yv = (e.clientY - r.top) / r.height - 0.5;
-        t.style.transform = 'perspective(900px) rotateY(' + (x * 8) + 'deg) rotateX(' + (-yv * 8) + 'deg)';
-      });
-      t.addEventListener('pointerleave', function () { t.style.transform = ''; });
+  /* =========================================================
+   * CURSOR + MAGNETIC + PREVIEW FOLLOW
+   * ========================================================= */
+  var mx = innerWidth / 2, my = innerHeight / 2;
+  if (fine) {
+    var cur = $('.cursor'), curLabel = $('#cursor-label'), cx = mx, cy = my, px = mx, py = my;
+    window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+    document.addEventListener('pointerover', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-cursor], a, button') : null;
+      if (t && t.hasAttribute('data-cursor')) { curLabel.textContent = t.getAttribute('data-cursor'); cur.classList.add('big'); }
+      else { cur.classList.remove('big'); }
     });
+    document.addEventListener('pointerleave', function () { cur.classList.add('hide'); });
+    document.addEventListener('pointerenter', function () { cur.classList.remove('hide'); });
+    (function loop() {
+      cx += (mx - cx) * 0.2; cy += (my - cy) * 0.2;
+      px += (mx - px) * 0.1; py += (my - py) * 0.1;
+      cur.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0)';
+      preview.style.left = px + 'px'; preview.style.top = py + 'px';
+      requestAnimationFrame(loop);
+    })();
 
-    $$('.magnetic').forEach(function (m) {
+    if (!reduce) $$('.magnetic').forEach(function (m) {
       m.addEventListener('pointermove', function (e) {
         var r = m.getBoundingClientRect();
-        m.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.25) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.35) + 'px)';
+        m.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.3) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.3) + 'px)';
       });
       m.addEventListener('pointerleave', function () { m.style.transform = ''; });
     });
   }
 
-  /* ---------- Particle network background ---------- */
-  var cv = $('#bg');
-  if (cv && cv.getContext && !reduceMotion) {
-    var ctx = cv.getContext('2d'), pts = [], W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), mouse = { x: -1e4, y: -1e4 };
-    var resize = function () {
-      W = innerWidth; H = innerHeight;
+  /* =========================================================
+   * HERO FIELD — dot matrix that bends around the cursor
+   * ========================================================= */
+  var cv = $('#field');
+  if (cv && cv.getContext) {
+    var ctx = cv.getContext('2d'), W, H, dpr = Math.min(window.devicePixelRatio || 1, 2), dots = [], gap = 34, heroVisible = true;
+    var size = function () {
+      var r = hero.getBoundingClientRect(); W = r.width; H = r.height;
       cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.min(90, Math.floor(W * H / 18000));
-      pts = [];
-      for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 });
+      gap = W < 600 ? 26 : 34; dots = [];
+      for (var y = gap / 2; y < H; y += gap) for (var x = gap / 2; x < W; x += gap) dots.push({ x: x, y: y });
     };
-    resize();
-    var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(resize, 150); });
-    window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-    var running = true;
-    document.addEventListener('visibilitychange', function () { running = !document.hidden; if (running) requestAnimationFrame(draw); });
-    var draw = function () {
-      if (!running) return;
-      var light = root.getAttribute('data-theme') === 'light';
-      var rgb = light ? '79,70,229' : '129,140,248';
-      ctx.clearRect(0, 0, W, H);
-      for (var i = 0; i < pts.length; i++) {
-        var p = pts[i];
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > W) p.vx *= -1;
-        if (p.y < 0 || p.y > H) p.vy *= -1;
-        var mdx = p.x - mouse.x, mdy = p.y - mouse.y, md = mdx * mdx + mdy * mdy;
-        if (md < 14400) { p.x += mdx * 0.012; p.y += mdy * 0.012; }
-        ctx.fillStyle = 'rgba(' + rgb + ',.55)';
-        ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, 6.283); ctx.fill();
-        for (var j = i + 1; j < pts.length; j++) {
-          var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
-          if (d < 16900) {
-            ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.18 * (1 - d / 16900)).toFixed(3) + ')';
-            ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
-          }
+    size();
+    var rs; window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { size(); drawArch(); }, 150); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { heroVisible = e[0].isIntersecting; }).observe(hero);
+    var t = 0;
+    var drawField = function () {
+      if (heroVisible) {
+        t += 0.012;
+        ctx.clearRect(0, 0, W, H);
+        var hr = hero.getBoundingClientRect(), lx = mx - hr.left, ly = my - hr.top;
+        for (var i = 0; i < dots.length; i++) {
+          var d = dots[i], dx = d.x - lx, dy = d.y - ly, dist = Math.sqrt(dx * dx + dy * dy), f = fine ? Math.max(0, 1 - dist / 220) : 0;
+          var wave = reduce ? 0 : Math.sin(d.x * 0.012 + t) * Math.cos(d.y * 0.012 + t * 0.8);
+          var ox = dist ? dx / dist * f * 26 : 0, oy = dist ? dy / dist * f * 26 : 0;
+          var a = 0.09 + (wave + 1) * 0.05 + f * 0.6;
+          ctx.fillStyle = f > 0.35 ? 'rgba(255,77,0,' + a.toFixed(3) + ')' : 'rgba(235,232,225,' + a.toFixed(3) + ')';
+          ctx.fillRect(d.x + ox - 0.9, d.y + oy - 0.9, 1.8 + f * 1.4, 1.8 + f * 1.4);
         }
       }
-      requestAnimationFrame(draw);
+      if (!reduce) requestAnimationFrame(drawField);
     };
-    requestAnimationFrame(draw);
+    drawField();
   }
 
-  /* ---------- Command palette ---------- */
-  var palette = $('#palette'), pInput = $('#palette-input'), pList = $('#palette-list'), sel = 0, lastFocus = null;
-  var go = function (id) { return function () { var t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); }; };
-  var open = function (u) { return function () { var s = safeUrl(u); if (s) window.open(s, '_blank', 'noopener,noreferrer'); }; };
-  var commands = [
-    { label: 'Go to About', hint: 'section', run: go('about') },
-    { label: 'Go to Skills', hint: 'section', run: go('skills') },
-    { label: 'Go to Projects', hint: 'section', run: go('projects') },
-    { label: 'Go to Journey', hint: 'section', run: go('journey') },
-    { label: 'Go to Research', hint: 'section', run: go('research') },
-    { label: 'Go to Contact', hint: 'section', run: go('contact') },
-    { label: 'Toggle light / dark theme', hint: 'action', run: toggleTheme },
-    { label: 'Send me an email', hint: 'action', run: function () { location.href = 'mailto:' + mail; } },
-    { label: 'Download résumé', hint: 'file', run: function () { var a = el('a', { href: 'assets/Chintan_Hirpara_Resume.pdf', download: '' }); document.body.appendChild(a); a.click(); a.remove(); } },
-    { label: 'Open GitHub', hint: 'link', run: open('https://github.com/ChintanHirpara2707') },
-    { label: 'Open LinkedIn', hint: 'link', run: open('https://www.linkedin.com/in/chintan-hirpara/') }
-  ];
-  var filtered = commands;
-  function renderPalette() {
-    var q = pInput.value.trim().toLowerCase();
-    filtered = commands.filter(function (c) { return c.label.toLowerCase().indexOf(q) !== -1; });
-    sel = Math.min(sel, Math.max(0, filtered.length - 1));
-    pList.textContent = '';
-    filtered.forEach(function (c, i) {
-      var li = el('li', { role: 'option', id: 'cmd-' + i, 'aria-selected': String(i === sel) }, [el('span', { text: c.label }), el('span', { text: c.hint })]);
-      li.addEventListener('click', function () { runCmd(i); });
-      li.addEventListener('pointermove', function () { if (sel !== i) { sel = i; renderPalette(); } });
-      pList.appendChild(li);
-    });
-    if (!filtered.length) pList.appendChild(el('li', { text: 'No results' }));
-    pInput.setAttribute('aria-activedescendant', filtered.length ? 'cmd-' + sel : '');
-  }
-  function openPalette() { lastFocus = document.activeElement; palette.hidden = false; pInput.value = ''; sel = 0; renderPalette(); pInput.focus(); }
-  function closePalette() { palette.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
-  function runCmd(i) { var c = filtered[i]; closePalette(); if (c) c.run(); }
-  $('#open-palette').addEventListener('click', openPalette);
-  palette.addEventListener('click', function (e) { if (e.target === palette) closePalette(); });
-  pInput.addEventListener('input', function () { sel = 0; renderPalette(); });
-  pInput.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, filtered.length); renderPalette(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + filtered.length) % Math.max(1, filtered.length); renderPalette(); }
-    else if (e.key === 'Enter') { e.preventDefault(); runCmd(sel); }
-    else if (e.key === 'Tab') { e.preventDefault(); }
-  });
-  document.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette.hidden ? openPalette() : closePalette(); }
-    else if (e.key === 'Escape') { if (!palette.hidden) closePalette(); else closeMenu(); }
-  });
+  /* =========================================================
+   * SCROLL LOOP
+   * ========================================================= */
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () { updateManifesto(); ticking = false; });
+  }, { passive: true });
+  updateManifesto();
+  window.addEventListener('load', drawArch);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawArch);
+  drawArch();
+  animFlow();
+  animBand();
 
-  /* ---------- Console easter egg ---------- */
-  if (window.console && console.log) {
-    console.log('%c<CH/> Hey there, fellow developer!', 'font:700 16px monospace;color:#5eead4');
-    console.log('%cLike what you see? Let\'s talk → ' + mail, 'font:13px monospace;color:#818cf8');
-  }
+  if (window.console) console.log('%cCH — engineered from scratch. Say hi: ' + mail, 'font:12px monospace;color:#ff4d00');
 })();

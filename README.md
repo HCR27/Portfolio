@@ -5,16 +5,19 @@ Personal portfolio of **Chintan Hirpara**, Full-Stack Developer (React · Next.j
 ![Preview](assets/img/og.png)
 
 ## Features
-- Animated hero with typing effect, live terminal and particle-network background
-- Skills with category filters, project grid with filters, timeline, research & certifications
-- Command palette (`Ctrl/⌘ + K`), light/dark theme, scroll progress, reveal animations
-- Fully responsive, keyboard accessible, respects `prefers-reduced-motion`
-- No frameworks, no build step, no dependencies — just HTML, CSS and JavaScript
+- Editorial design system: self-hosted Inter Tight, Instrument Serif and JetBrains Mono; ink/paper palette with one signal-orange accent
+- Preloader with counter, split-letter hero, interactive dot-matrix field that bends around the cursor
+- Live Ahmedabad (IST) clock, full-screen overlay menu, custom blend-mode cursor with contextual labels
+- Scroll-lit manifesto, scroll-velocity marquee, numbered capabilities accordion
+- Project index with cursor-following previews and slide-in case studies (challenge, build, architecture, stack)
+- Interactive "How a request travels my stack" architecture diagram with an animated packet
+- Ledger-style timeline, citation-style publications, toolbox grid
+- No frameworks, no build step, no dependencies; responsive, keyboard accessible, respects reduced motion
 
 ## Security
 - Strict **Content-Security-Policy** (`script-src 'self'`, `style-src 'self'`, no inline code, `object-src 'none'`, `frame-ancestors 'none'`)
 - Security headers via `vercel.json` (Vercel) and `_headers` (Netlify / Cloudflare Pages): HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP, CORP
-- Zero third-party scripts, fonts, trackers or analytics → no supply-chain risk
+- Zero third-party scripts, trackers or analytics; fonts self-hosted (SIL OFL) → no supply-chain risk
 - All dynamic content rendered with `textContent` (never `innerHTML`); outgoing URLs whitelisted to `https:`/`mailto:`
 - External links use `rel="noopener noreferrer"`
 - Email address assembled at runtime to deter scrapers; phone number not published
@@ -32,7 +35,7 @@ python3 -m http.server 8080
 - **GitHub Pages**: Settings → Pages → Source: *GitHub Actions*. The workflow in `.github/workflows/deploy.yml` deploys on every push to `main` (GitHub Pages can't set custom headers; the CSP still applies via the `<meta>` tag).
 
 ## Edit content
-- Projects, skills and terminal text: `assets/js/main.js` (top of file)
-- About, journey, research, certifications: `index.html`
+- Projects, case studies, capabilities, stack, architecture: `assets/js/main.js` (DATA section)
+- Hero, about, timeline, publications, certifications: `index.html`
 - Colours: CSS variables at the top of `assets/css/style.css`
 - Résumé: replace `assets/Chintan_Hirpara_Resume.pdf`

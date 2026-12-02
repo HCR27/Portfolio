@@ -1,215 +1,251 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#07090f">
-  <title>Chintan Hirpara — Full-Stack Developer</title>
-  <meta name="description" content="Chintan Hirpara — Full-Stack Developer from Ahmedabad building secure, production-ready web apps with React, Next.js, Node.js, PostgreSQL and AI/LLM integrations.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Chintan Hirpara — Full-Stack Engineer</title>
+  <meta name="description" content="Chintan Hirpara is a full-stack engineer in Ahmedabad building secure, scalable products with React, Next.js, Node.js, PostgreSQL and applied AI.">
   <meta name="author" content="Chintan Hirpara">
-  <meta name="keywords" content="Chintan Hirpara, Full-Stack Developer, React, Next.js, Node.js, TypeScript, MERN, Secure Web Applications, Ahmedabad, Portfolio">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Chintan Hirpara — Full-Stack Developer">
-  <meta property="og:description" content="Secure, production-ready web apps with React, Next.js, Node.js and AI.">
+  <meta property="og:title" content="Chintan Hirpara — Full-Stack Engineer">
+  <meta property="og:description" content="Secure, scalable products — from pixel to production.">
   <meta property="og:image" content="assets/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
   <script src="assets/js/theme.js"></script>
   <script src="assets/js/main.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="bg-grid" aria-hidden="true"></div>
-  <canvas id="bg" aria-hidden="true"></canvas>
-  <div class="cursor-glow" aria-hidden="true"></div>
-  <div class="progress" aria-hidden="true"></div>
 
-  <header class="nav" id="top">
-    <a href="#home" class="logo" aria-label="Home"><span class="logo-mark">&lt;CH/&gt;</span></a>
-    <nav aria-label="Primary">
-      <ul class="nav-links" id="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#journey">Journey</a></li>
-        <li><a href="#research">Research</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-    <div class="nav-actions">
-      <button class="icon-btn kbd-btn" id="open-palette" aria-label="Open command palette (Ctrl+K)" title="Command palette (Ctrl+K)"><span>⌘K</span></button>
-      <button class="icon-btn" id="theme-toggle" aria-label="Toggle colour theme" title="Toggle theme">
-        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
-      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
-    </div>
+  <!-- Preloader -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-top"><span>Chintan Hirpara</span><span>Portfolio — Ed. 2026</span></div>
+    <div class="loader-words"><span>Design</span><span>Engineer</span><span>Secure</span><span>Ship</span></div>
+    <div class="loader-count"><span id="loader-num">000</span></div>
+    <div class="loader-bar"><i id="loader-bar"></i></div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-label" id="cursor-label"></span></div>
+
+  <!-- Header -->
+  <header class="hdr" id="hdr">
+    <a href="#top" class="hdr-brand" aria-label="Chintan Hirpara — home"><span class="mono">CH</span><span class="hdr-name">Chintan Hirpara<sup>©</sup></span></a>
+    <p class="hdr-role">Full-Stack Engineer<span class="sep">/</span>Ahmedabad, IN</p>
+    <p class="hdr-time"><span class="live-dot"></span><span id="clock">IST</span></p>
+    <button class="hdr-menu" id="menu-open" aria-expanded="false" aria-controls="menu"><span>Menu</span><i></i><i></i></button>
   </header>
+
+  <!-- Overlay menu -->
+  <div class="menu" id="menu" hidden>
+    <nav aria-label="Primary">
+      <ol class="menu-links">
+        <li><a href="#about"><small>01</small>About</a></li>
+        <li><a href="#capabilities"><small>02</small>Capabilities</a></li>
+        <li><a href="#work"><small>03</small>Work</a></li>
+        <li><a href="#process"><small>04</small>Process</a></li>
+        <li><a href="#record"><small>05</small>Record</a></li>
+        <li><a href="#contact"><small>06</small>Contact</a></li>
+      </ol>
+    </nav>
+    <div class="menu-foot">
+      <a href="https://github.com/ChintanHirpara2707" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/chintan-hirpara/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <a href="assets/Chintan_Hirpara_Resume.pdf" download>Résumé ↓</a>
+      <a class="js-email" href="#contact">Email ↗</a>
+    </div>
+  </div>
 
   <main id="main">
     <!-- HERO -->
-    <section class="hero" id="home">
-      <div class="hero-text">
-        <p class="badge"><span class="dot"></span> Open to Full-Stack Developer roles</p>
-        <h1>
-          <span class="hi">Hi, I'm</span>
-          <span class="name glitch" data-text="Chintan Hirpara">Chintan Hirpara</span>
-        </h1>
-        <p class="role">I build <span class="typed" id="typed" aria-live="polite">secure web applications</span><span class="caret" aria-hidden="true">|</span></p>
-        <p class="lead">Full-Stack Developer from Ahmedabad shipping production-ready products with <strong>React</strong>, <strong>Next.js</strong>, <strong>Node.js</strong> &amp; <strong>PostgreSQL</strong> — with a security-first mindset shaped by <strong>OWASP Top 10</strong> and AI/LLM integrations.</p>
-        <div class="cta">
-          <a class="btn primary magnetic" href="#projects">View my work <span aria-hidden="true">→</span></a>
-          <a class="btn ghost magnetic" href="assets/Chintan_Hirpara_Resume.pdf" download>Download résumé</a>
-        </div>
-        <ul class="socials" aria-label="Social links">
-          <li><a href="https://github.com/ChintanHirpara2707" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.4 22.9c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg></a></li>
-          <li><a href="https://www.linkedin.com/in/chintan-hirpara/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg></a></li>
-          <li><a href="#contact" class="js-email" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4 7v10h16V7l-8 5.2zM5.4 7l6.6 4.2L18.6 7H5.4z"/></svg></a></li>
-        </ul>
+    <section class="hero" id="top">
+      <canvas class="hero-field" id="field" aria-hidden="true"></canvas>
+      <div class="hero-top">
+        <p class="eyebrow"><span class="live-dot"></span>Available for full-time roles &amp; select freelance — 2026</p>
       </div>
-
-      <div class="terminal tilt" role="img" aria-label="Terminal showing a developer profile">
-        <div class="term-bar"><i></i><i></i><i></i><span>chintan@portfolio: ~</span></div>
-        <pre class="term-body" id="term"><code></code></pre>
+      <h1 class="hero-title" aria-label="Chintan Hirpara">
+        <span class="line"><span class="split" data-split>Chintan</span></span>
+        <span class="line indent"><em class="split" data-split>Hirpara</em><span class="hero-tag">Full-stack<br>engineer</span></span>
+      </h1>
+      <div class="hero-grid">
+        <p class="hero-lead">Engineering <em>secure, scalable</em> products — from pixel to production. Typed end&nbsp;to&nbsp;end, least-privilege by default, built to survive real users.</p>
+        <dl class="hero-meta">
+          <div><dt>Discipline</dt><dd>Full-stack &amp; security</dd></div>
+          <div><dt>Core</dt><dd>TypeScript · React · Node</dd></div>
+          <div><dt>Now building</dt><dd>Aetrova — AI brand intel</dd></div>
+          <div><dt>Based</dt><dd>Ahmedabad · Remote-ready</dd></div>
+        </dl>
       </div>
-
-      <a href="#about" class="scroll-hint" aria-label="Scroll to About"><span></span></a>
+      <a class="scroll-cue" href="#about"><span>Scroll</span><i></i></a>
     </section>
 
-    <!-- STATS -->
-    <section class="stats" aria-label="Highlights">
-      <div class="stat reveal"><b data-count="4">0</b><span>Live client projects</span></div>
-      <div class="stat reveal"><b data-count="2">0</b><span>Published research papers</span></div>
-      <div class="stat reveal"><b data-count="4">0</b><span>Industry certifications</span></div>
-      <div class="stat reveal"><b data-count="20" data-suffix="+">0</b><span>Technologies in my stack</span></div>
-    </section>
+    <!-- MARQUEE -->
+    <div class="band" aria-hidden="true">
+      <div class="band-track" id="band">
+        <span>Secure by design</span><b>✺</b><span>Typed end to end</span><b>✺</b><span>Shipped to production</span><b>✺</b><span>AI-native</span><b>✺</b><span>OWASP-aligned</span><b>✺</b><span>Pixel-precise</span><b>✺</b>
+      </div>
+    </div>
 
-    <!-- ABOUT -->
-    <section class="section" id="about">
-      <h2 class="section-title reveal"><span>01.</span> About me</h2>
-      <div class="about-grid">
-        <div class="about-text reveal">
-          <p>I'm an <strong>M.Sc. Information Technology</strong> candidate at Lok Jagruti Kendra University (expected 2027) who loves turning ideas into fast, reliable and <em>secure</em> products.</p>
-          <p>I've built and shipped live websites for real businesses — from a WebGL-powered product showcase for a food manufacturer to a B2B catalogue for a construction-chemical supplier — and full-stack systems with <strong>JWT auth, RBAC, Row-Level Security</strong> and clean <strong>MVC</strong> architecture.</p>
-          <p>My background in cybersecurity (hands-on with Burp Suite &amp; Metasploit, two published research papers) means I design with threats in mind: validated inputs, parameterised queries, least-privilege access and secure SDLC from day one.</p>
-          <p>Lately I'm building <strong>AI-powered</strong> products with Claude, OpenAI and Gemini APIs, RAG and vector search.</p>
-        </div>
-        <div class="about-cards">
-          <article class="card glass reveal tilt"><div class="card-ico">⚡</div><h3>Full-Stack</h3><p>React, Next.js, Angular, Astro on the front; Node, Express, NestJS on the back.</p></article>
-          <article class="card glass reveal tilt"><div class="card-ico">🛡️</div><h3>Security-First</h3><p>OWASP Top 10, JWT/OAuth, RBAC, RLS, input validation &amp; secure SDLC.</p></article>
-          <article class="card glass reveal tilt"><div class="card-ico">🤖</div><h3>AI-Powered</h3><p>LLM APIs, RAG, embeddings &amp; vector search in real products.</p></article>
-          <article class="card glass reveal tilt"><div class="card-ico">🚀</div><h3>Ships to Prod</h3><p>Vercel, AWS (Lightsail, S3), Cloudflare R2, cPanel, DNS &amp; domains.</p></article>
+    <!-- ABOUT / MANIFESTO -->
+    <section class="sec about" id="about">
+      <header class="sec-head"><span class="mono">(01)</span><span class="mono">About</span></header>
+      <p class="manifesto" id="manifesto">I build software the way a security engineer thinks and a product team ships — clear interfaces, typed contracts, validated inputs and least-privilege access from the first commit. From WebGL storefronts to RAG pipelines and role-isolated databases, my work is measured by one thing: it runs in production, for real people, without breaking.</p>
+      <div class="about-cols">
+        <figure class="portrait" aria-hidden="true">
+          <div class="portrait-inner"><span>C</span><span>H</span></div>
+          <figcaption class="mono">Fig. 01 — Ahmedabad, IN</figcaption>
+        </figure>
+        <div class="about-text">
+          <p>I'm Chintan — a full-stack engineer completing an M.Sc. in Information Technology at Lok Jagruti Kendra University. I've delivered live products for businesses across food manufacturing, construction chemicals and startup consulting, and I'm building an AI platform on Claude, vector search and PostgreSQL.</p>
+          <p>My edge is security. Hands-on penetration testing with Burp Suite and Metasploit, and two peer-reviewed papers on AI and cybersecurity, mean I think about the attacker while I design the API — not after the incident.</p>
+          <ul class="figures">
+            <li><b data-count="4">0</b><span>Live client products</span></li>
+            <li><b data-count="2">0</b><span>Published papers</span></li>
+            <li><b data-count="16">0</b><span>Public repositories</span></li>
+            <li><b data-count="4">0</b><span>Certifications</span></li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- SKILLS -->
-    <section class="section" id="skills">
-      <h2 class="section-title reveal"><span>02.</span> Tech stack</h2>
-      <div class="skill-tabs reveal" role="tablist" aria-label="Skill categories">
-        <button role="tab" aria-selected="true" data-filter="all">All</button>
-        <button role="tab" aria-selected="false" data-filter="fe">Frontend</button>
-        <button role="tab" aria-selected="false" data-filter="be">Backend</button>
-        <button role="tab" aria-selected="false" data-filter="db">Database</button>
-        <button role="tab" aria-selected="false" data-filter="ai">AI</button>
-        <button role="tab" aria-selected="false" data-filter="sec">Security</button>
-        <button role="tab" aria-selected="false" data-filter="tools">Tools &amp; Cloud</button>
-      </div>
-      <ul class="skills" id="skills-list"></ul>
-      <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+    <!-- CAPABILITIES -->
+    <section class="sec caps" id="capabilities">
+      <header class="sec-head"><span class="mono">(02)</span><span class="mono">Capabilities</span></header>
+      <h2 class="display">What I bring<br><em>to the team</em></h2>
+      <ol class="cap-list" id="cap-list"></ol>
     </section>
 
-    <!-- PROJECTS -->
-    <section class="section" id="projects">
-      <h2 class="section-title reveal"><span>03.</span> Featured projects</h2>
-      <div class="project-filters reveal" role="group" aria-label="Filter projects">
-        <button class="chip active" data-pf="all">All</button>
-        <button class="chip" data-pf="client">Client work</button>
-        <button class="chip" data-pf="fullstack">Full-stack apps</button>
-        <button class="chip" data-pf="ai">AI</button>
+    <!-- WORK -->
+    <section class="sec work paper" id="work">
+      <header class="sec-head"><span class="mono">(03)</span><span class="mono">Selected work, 2025 — 2026</span></header>
+      <h2 class="display">Selected<br><em>work</em></h2>
+      <div class="work-head mono" aria-hidden="true"><span>No.</span><span>Project</span><span>Discipline</span><span>Year</span><span></span></div>
+      <ol class="work-list" id="work-list"></ol>
+      <div class="archive">
+        <h3 class="mono">Archive &amp; experiments</h3>
+        <ul class="archive-list" id="archive-list"></ul>
       </div>
-      <div class="projects" id="projects-grid"></div>
-      <p class="more reveal"><a class="link-arrow" href="https://github.com/ChintanHirpara2707?tab=repositories" target="_blank" rel="noopener noreferrer">See more on GitHub →</a></p>
+      <div class="preview" id="preview" aria-hidden="true"><div class="preview-inner" id="preview-inner"></div></div>
     </section>
 
-    <!-- JOURNEY -->
-    <section class="section" id="journey">
-      <h2 class="section-title reveal"><span>04.</span> Journey</h2>
-      <ol class="timeline">
-        <li class="reveal"><time>2026</time><div><h3>Client &amp; product work</h3><p>Shipped Renol Foods and Terrafido Impex; building Aetrova (AI brand intelligence) and the Adhyay Placement Portal.</p></div></li>
-        <li class="reveal"><time>2026</time><div><h3>Research published — ICAICS-2026</h3><p>Two papers on AI-driven cybersecurity in smart agriculture and comparative evaluation of leading AI models. Poster at ICMOTARSS-2026.</p></div></li>
-        <li class="reveal"><time>2025 – 2027</time><div><h3>M.Sc. Information Technology</h3><p>Lok Jagruti Kendra University, Ahmedabad — pursuing.</p></div></li>
-        <li class="reveal"><time>2025</time><div><h3>Startup24 Support &amp; The Hacker Meetup</h3><p>Delivered a production Next.js consultancy site with admin dashboard; hands-on pentesting with Burp Suite &amp; Metasploit; poster at ICRAECA 2025.</p></div></li>
-        <li class="reveal"><time>Jan 2025</time><div><h3>Technical Event Volunteer</h3><p>Convocation 2025 at LJ Institute of Computer Application — data tracking &amp; attendance verification for 500+ attendees.</p></div></li>
-        <li class="reveal"><time>2022 – 2025</time><div><h3>B.Sc. Information Technology</h3><p>Lok Jagruti Kendra University, Ahmedabad.</p></div></li>
-        <li class="reveal"><time>2023 – 2026</time><div><h3>GDG Ahmedabad</h3><p>Regular at Google Developer Group meetups on cloud, Android, web frameworks and DevOps.</p></div></li>
+    <!-- PROCESS / ARCHITECTURE -->
+    <section class="sec process" id="process">
+      <header class="sec-head"><span class="mono">(04)</span><span class="mono">Process</span></header>
+      <h2 class="display">How a request<br><em>travels my stack</em></h2>
+      <p class="process-lead">Every system I ship follows the same reference path. Hover or tap a layer to see what I enforce there.</p>
+      <div class="arch">
+        <svg class="arch-lines" id="arch-svg" aria-hidden="true"></svg>
+        <ol class="arch-nodes" id="arch-nodes"></ol>
+        <aside class="arch-detail" id="arch-detail" aria-live="polite"></aside>
+      </div>
+      <ol class="principles">
+        <li><span class="mono">P.01</span><h3>Threat-model first</h3><p>Abuse cases are written next to user stories. Auth, rate limits and validation are designed, not bolted on.</p></li>
+        <li><span class="mono">P.02</span><h3>Types are contracts</h3><p>TypeScript from database row to React prop, so whole classes of bugs never reach review.</p></li>
+        <li><span class="mono">P.03</span><h3>Least privilege</h3><p>RBAC in the API and Row-Level Security in the database — two locks, not one.</p></li>
+        <li><span class="mono">P.04</span><h3>Ship, then observe</h3><p>Analytics, logs and real users decide what's next — not opinions.</p></li>
       </ol>
     </section>
 
-    <!-- RESEARCH & CERTS -->
-    <section class="section" id="research">
-      <h2 class="section-title reveal"><span>05.</span> Research &amp; certifications</h2>
-      <div class="research-grid">
-        <article class="paper glass reveal">
-          <p class="tag">ICAICS-2026 · SPU Journal · ResearchGate</p>
-          <h3>AI-Driven Cybersecurity in Smart Agriculture: Threats, Challenges, and Secure System Architectures</h3>
-          <p>AI-powered threat detection, cybersecurity challenges in IoT-based smart agriculture and secure system architecture design.</p>
-          <div class="paper-links">
-            <a href="https://spujstmr.in/artical.php?vd=34&amp;ad=96" target="_blank" rel="noopener noreferrer">Read paper ↗</a>
-            <a href="https://www.researchgate.net/publication/410946377" target="_blank" rel="noopener noreferrer">ResearchGate ↗</a>
+    <!-- STACK -->
+    <section class="sec stack" id="stack">
+      <header class="sec-head"><span class="mono">(—)</span><span class="mono">Toolbox</span></header>
+      <div class="stack-grid" id="stack-grid"></div>
+    </section>
+
+    <!-- RECORD -->
+    <section class="sec record" id="record">
+      <header class="sec-head"><span class="mono">(05)</span><span class="mono">Record</span></header>
+      <h2 class="display">The<br><em>record</em></h2>
+
+      <h3 class="sub mono">Timeline</h3>
+      <ol class="ledger">
+        <li><span class="mono">2026</span><span>Aetrova — AI brand intelligence platform</span><span>Product · Lead engineer</span></li>
+        <li><span class="mono">2026</span><span>Renol Foods &amp; Terrafido Impex</span><span>Client delivery</span></li>
+        <li><span class="mono">2026</span><span>Two papers published, ICAICS-2026</span><span>Research</span></li>
+        <li><span class="mono">2026</span><span>Poster — ICMOTARSS-2026</span><span>International conference</span></li>
+        <li><span class="mono">2025—27</span><span>M.Sc. Information Technology, LJK University</span><span>Education</span></li>
+        <li><span class="mono">2025</span><span>Startup24 Support — production Next.js platform</span><span>Client delivery</span></li>
+        <li><span class="mono">2025</span><span>The Hacker Meetup — hands-on pentesting</span><span>Security</span></li>
+        <li><span class="mono">2025</span><span>Poster — ICRAECA 2025, Industry 4.0</span><span>International conference</span></li>
+        <li><span class="mono">2025</span><span>Technical volunteer, Convocation — 500+ attendees</span><span>Operations</span></li>
+        <li><span class="mono">2023—26</span><span>GDG Ahmedabad community</span><span>Community</span></li>
+        <li><span class="mono">2022—25</span><span>B.Sc. Information Technology, LJK University</span><span>Education</span></li>
+      </ol>
+
+      <h3 class="sub mono">Publications</h3>
+      <ol class="pubs">
+        <li>
+          <span class="mono">[1]</span>
+          <div>
+            <p class="pub-title">AI-Driven Cybersecurity in Smart Agriculture: Threats, Challenges, and Secure System Architectures.</p>
+            <p class="pub-meta">C. Hirpara. <em>ICAICS-2026</em>, Sankalchand Patel University · SPU Journal.</p>
+            <p class="pub-links"><a href="https://spujstmr.in/artical.php?vd=34&amp;ad=96" target="_blank" rel="noopener noreferrer">Paper ↗</a><a href="https://www.researchgate.net/publication/410946377" target="_blank" rel="noopener noreferrer">ResearchGate ↗</a></p>
           </div>
-        </article>
-        <article class="paper glass reveal">
-          <p class="tag">ICAICS-2026 · SPU Journal</p>
-          <h3>Comparative Study of Leading AI Models: Performance, Capabilities, Accuracy, and Applications</h3>
-          <p>Benchmarking LLMs on performance, accuracy, bias, hallucination and responsible AI deployment.</p>
-          <div class="paper-links">
-            <a href="https://spujstmr.in/artical.php?vd=34&amp;ad=97" target="_blank" rel="noopener noreferrer">Read paper ↗</a>
+        </li>
+        <li>
+          <span class="mono">[2]</span>
+          <div>
+            <p class="pub-title">Comparative Study of Leading AI Models: Performance, Capabilities, Accuracy, and Applications.</p>
+            <p class="pub-meta">C. Hirpara. <em>ICAICS-2026</em>, Sankalchand Patel University · SPU Journal.</p>
+            <p class="pub-links"><a href="https://spujstmr.in/artical.php?vd=34&amp;ad=97" target="_blank" rel="noopener noreferrer">Paper ↗</a></p>
           </div>
-        </article>
-      </div>
+        </li>
+      </ol>
+
+      <h3 class="sub mono">Certifications</h3>
       <ul class="certs">
-        <li class="cert glass reveal"><span class="cert-org">Meta · Coursera</span>Front-End Web Development Professional Certificate</li>
-        <li class="cert glass reveal"><span class="cert-org">Oracle</span>OCI 2025 Certified AI Foundations Associate</li>
-        <li class="cert glass reveal"><span class="cert-org">IBM · Coursera</span>Generative AI for Software Developers</li>
-        <li class="cert glass reveal"><span class="cert-org">CentraleSupélec · Coursera</span>Build Your First Android App</li>
+        <li><span>Front-End Web Development Professional Certificate</span><span class="mono">Meta</span></li>
+        <li><span>OCI 2025 Certified AI Foundations Associate</span><span class="mono">Oracle</span></li>
+        <li><span>Generative AI for Software Developers</span><span class="mono">IBM</span></li>
+        <li><span>Build Your First Android App</span><span class="mono">CentraleSupélec</span></li>
       </ul>
     </section>
 
     <!-- CONTACT -->
-    <section class="section contact" id="contact">
-      <h2 class="section-title reveal"><span>06.</span> Let's build something</h2>
-      <div class="contact-box glass reveal">
-        <p>I'm looking for <strong>full-stack developer</strong> opportunities and open to freelance projects. Whether you have a role, an idea or just want to say hi — my inbox is open.</p>
-        <div class="cta center">
-          <a class="btn primary magnetic js-email" href="#contact">Say hello <span aria-hidden="true">✉</span></a>
-          <button class="btn ghost" id="copy-email" type="button">Copy email</button>
+    <section class="contact" id="contact">
+      <p class="mono contact-kicker">(06) — Contact</p>
+      <h2 class="contact-title"><span>Let's build</span><em>something that lasts.</em></h2>
+      <div class="contact-row">
+        <a class="orb magnetic js-email" href="#contact" data-cursor="Write"><span>Get in<br>touch</span></a>
+        <div class="contact-side">
+          <button class="email-btn" id="copy-email" type="button"><span id="email-text">Email</span><small class="mono" id="copy-status">Click to copy</small></button>
+          <ul class="contact-links">
+            <li><a href="https://github.com/ChintanHirpara2707" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/chintan-hirpara/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="assets/Chintan_Hirpara_Resume.pdf" download>Résumé (PDF)</a></li>
+          </ul>
         </div>
-        <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
-        <p class="loc">📍 Ahmedabad, Gujarat, India · Open to remote &amp; relocation</p>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <p>Designed &amp; built by Chintan Hirpara · <span id="year"></span></p>
-    <p class="small">Zero trackers · Zero third-party scripts · Strict CSP</p>
+  <footer class="ftr">
+    <div class="ftr-name" aria-hidden="true">Chintan Hirpara</div>
+    <div class="ftr-row mono">
+      <span>© <span id="year">2026</span> — Designed &amp; engineered from scratch</span>
+      <span>No frameworks · No trackers · Strict CSP</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
   </footer>
 
-  <!-- Command palette -->
-  <div class="palette" id="palette" hidden>
-    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Command palette">
-      <input id="palette-input" type="text" placeholder="Type a command or search…" autocomplete="off" spellcheck="false" maxlength="60" aria-controls="palette-list">
-      <ul id="palette-list" role="listbox"></ul>
-      <p class="palette-hint">↑↓ navigate · Enter select · Esc close</p>
-    </div>
+  <!-- Case study drawer -->
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer-scrim" data-close></div>
+    <article class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cs-title" tabindex="-1">
+      <button class="drawer-close mono" data-close type="button">Close ✕</button>
+      <div id="cs-body"></div>
+    </article>
   </div>
 
-  <noscript><p class="noscript">Some interactive features need JavaScript, but all content is readable without it.</p></noscript>
+  <noscript><p class="noscript">Interactive sections (capabilities, work, process) need JavaScript. Everything else is readable without it.</p></noscript>
 </body>
 </html>
