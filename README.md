@@ -1,41 +1,43 @@
-# Chintan Hirpara — Developer Portfolio
+# Chintan Hirpara — Portfolio v2
 
-Personal portfolio of **Chintan Hirpara**, Full-Stack Developer (React · Next.js · Node.js · PostgreSQL · AI).
+Personal portfolio of **Chintan Hirpara**, Full-Stack Engineer (React · Next.js · Node.js · PostgreSQL · AI).
 
-![Preview](assets/img/og.png)
+![Preview](public/img/og.png)
 
-## Features
-- Editorial design system: self-hosted Inter Tight, Instrument Serif and JetBrains Mono; ink/paper palette with one signal-orange accent
-- Preloader with counter, split-letter hero, interactive dot-matrix field that bends around the cursor
-- Live Ahmedabad (IST) clock, full-screen overlay menu, custom blend-mode cursor with contextual labels
-- Scroll-lit manifesto, scroll-velocity marquee, numbered capabilities accordion
-- Project index with cursor-following previews and slide-in case studies (challenge, build, architecture, stack)
-- Interactive "How a request travels my stack" architecture diagram with an animated packet
-- Ledger-style timeline, citation-style publications, toolbox grid
-- No frameworks, no build step, no dependencies; responsive, keyboard accessible, respects reduced motion
+## Stack
+React 19 · TypeScript · Vite · GSAP (ScrollTrigger, SplitText, ScrambleText) · Motion · Lenis smooth scroll · OGL (WebGL)
+
+## Experience
+- Column-wipe preloader with counter, split-letter hero over a live **WebGL ink shader** that reacts to the cursor
+- Rotating availability badge, scrambled role ticker, live Ahmedabad (IST) clock
+- Scroll-velocity marquees, scroll-lit manifesto, 3D tilt portrait with glare
+- **Stacked sticky capability cards**, **pinned horizontal work gallery** with parallax art
+- Case studies that open from the clicked card (clip-path expansion) — challenge, build, architecture, stack
+- **Pinned, scroll-driven architecture walkthrough** ("How a request travels my stack")
+- Spotlight bento toolbox, ledger timeline, citation-style publications
+- Magnetic contact orb, click sparks, custom blend-mode cursor, ⌘K command palette, curtain-reveal footer
+- Fully responsive; honours `prefers-reduced-motion` (no smooth scroll, no preloader, static shader)
 
 ## Security
-- Strict **Content-Security-Policy** (`script-src 'self'`, `style-src 'self'`, no inline code, `object-src 'none'`, `frame-ancestors 'none'`)
-- Security headers via `vercel.json` (Vercel) and `_headers` (Netlify / Cloudflare Pages): HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP, CORP
-- Zero third-party scripts, trackers or analytics; fonts self-hosted (SIL OFL) → no supply-chain risk
-- All dynamic content rendered with `textContent` (never `innerHTML`); outgoing URLs whitelisted to `https:`/`mailto:`
-- External links use `rel="noopener noreferrer"`
-- Email address assembled at runtime to deter scrapers; phone number not published
-- `.well-known/security.txt`
+- Strict **Content-Security-Policy** injected at build (`script-src 'self'`, `style-src 'self'`, no inline code, `object-src 'none'`, `worker-src 'none'`) plus `frame-ancestors 'none'` via headers
+- Security headers in `vercel.json` / `public/_headers`: HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP, CORP
+- Everything bundled and self-hosted: **no CDNs, no third-party scripts, no trackers**; fonts self-hosted (SIL OFL)
+- Exact-pinned dependencies with lockfile; CI runs `npm ci --ignore-scripts` and `npm audit`
+- No `dangerouslySetInnerHTML`; outgoing links allow-listed to `https:`/`mailto:`; `rel="noopener noreferrer"` everywhere
+- Email assembled at runtime; phone number not published
 
-## Run locally
+## Develop
 ```bash
-python3 -m http.server 8080
-# open http://localhost:8080
+npm ci
+npm run dev       # http://127.0.0.1:5173
+npm run build     # type-check + production build to dist/
+npm run preview
 ```
 
-## Deploy
-- **Vercel** (recommended — applies all security headers): import this repo, framework preset "Other", no build command.
-- **Netlify / Cloudflare Pages**: publish directory `/`; `_headers` is applied automatically.
-- **GitHub Pages**: Settings → Pages → Source: *GitHub Actions*. The workflow in `.github/workflows/deploy.yml` deploys on every push to `main` (GitHub Pages can't set custom headers; the CSP still applies via the `<meta>` tag).
+## Deploy (free)
+- **Vercel** (recommended — applies all security headers): import repo; settings come from `vercel.json`.
+- **Netlify / Cloudflare Pages**: build `npm run build`, publish `dist`; `_headers` is applied automatically.
+- **GitHub Pages**: Settings → Pages → Source: *GitHub Actions*; deploys on push to `main`.
 
 ## Edit content
-- Projects, case studies, capabilities, stack, architecture: `assets/js/main.js` (DATA section)
-- Hero, about, timeline, publications, certifications: `index.html`
-- Colours: CSS variables at the top of `assets/css/style.css`
-- Résumé: replace `assets/Chintan_Hirpara_Resume.pdf`
+All text, projects and case studies live in `src/data.ts`.
