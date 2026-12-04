@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import type { Motif } from '../data';
 
 const W = 'rgba(255,255,255,.5)';
-const A = '#ff4d00';
+const A = '#a3b899';
 
 /** Generative SVG cover art — one visual language per project, no image files. */
 export default function ProjectArt({ motif, tone, label }: { motif: Motif; tone: string; label?: string }) {

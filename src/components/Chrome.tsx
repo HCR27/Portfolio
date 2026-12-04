@@ -166,7 +166,7 @@ export function ClickSpark() {
       sparks = sparks.filter((s) => now - s.t < 450);
       for (const s of sparks) {
         const p = (now - s.t) / 450, e = p * (2 - p), d = e * 26, len = 10 * (1 - e);
-        ctx.strokeStyle = '#ff4d00'; ctx.lineWidth = 2;
+        ctx.strokeStyle = '#a3b899'; ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(s.x + d * Math.cos(s.a), s.y + d * Math.sin(s.a));
         ctx.lineTo(s.x + (d + len) * Math.cos(s.a), s.y + (d + len) * Math.sin(s.a));

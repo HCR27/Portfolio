@@ -47,12 +47,12 @@ void main() {
 
   vec3 ink = vec3(0.039, 0.039, 0.039);
   vec3 smoke = vec3(0.16, 0.15, 0.14);
-  vec3 ember = vec3(1.0, 0.30, 0.0);
+  vec3 ember = vec3(0.64, 0.72, 0.60);
 
   vec3 col = mix(ink, smoke, smoothstep(0.35, 0.95, f));
   col = mix(col, vec3(0.32, 0.30, 0.27), smoothstep(0.75, 1.0, f * length(q)) * 0.6);
   float glow = exp(-md * 1.6) * (0.35 + 0.65 * uHover);
-  col += ember * glow * smoothstep(0.35, 0.85, f) * 0.85;
+  col += ember * glow * smoothstep(0.35, 0.85, f) * 0.6;
   col += ember * pow(smoothstep(0.62, 1.0, length(r)), 3.0) * 0.12;
 
   float vig = smoothstep(1.35, 0.25, length((uv - 0.5) * vec2(aspect * 0.8, 1.0)));

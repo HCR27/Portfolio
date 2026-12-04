@@ -5,4 +5,4 @@ import './styles/index.css';
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 
-if (typeof console !== 'undefined') console.log('%cCH — engineered from scratch. Strict CSP, zero trackers.', 'font:12px monospace;color:#ff4d00');
+if (typeof console !== 'undefined') console.log('%cCH — engineered from scratch. Strict CSP, zero trackers.', 'font:12px monospace;color:#a3b899');
